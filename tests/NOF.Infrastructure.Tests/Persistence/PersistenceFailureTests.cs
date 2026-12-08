@@ -71,7 +71,7 @@ public sealed class PersistenceFailureTests
         }
     }
 
-    private static IUnitOfWork Work(Exception error, bool nhibernate)
+    private static IPersistenceSession Work(Exception error, bool nhibernate)
     {
         if (nhibernate)
         {

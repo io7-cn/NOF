@@ -32,7 +32,7 @@ public class NOFInfrastructureTests
         using var provider = BuildServiceProvider(builder);
         using var scope = provider.CreateScope();
         Assert.Null(scope.ServiceProvider.GetService<DbContext>());
-        Assert.Null(scope.ServiceProvider.GetService<IUnitOfWork>());
+        Assert.Null(scope.ServiceProvider.GetService<IPersistenceSession>());
         Assert.Null(scope.ServiceProvider.GetService<ICacheService>());
         Assert.Null(scope.ServiceProvider.GetService<IObjectStorage>());
         Assert.IsType<TestIdGenerator>(scope.ServiceProvider.GetRequiredService<IIdGenerator>());

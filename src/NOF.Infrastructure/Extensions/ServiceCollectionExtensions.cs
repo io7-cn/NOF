@@ -12,14 +12,13 @@ public static partial class NOFInfrastructureExtensions
     /// <param name="services">The <see cref="IServiceCollection"/> to add the service to.</param>
     extension(IServiceCollection services)
     {
-        /// <summary>Registers the default message-only memory unit of work; business ports select their own persistence.</summary>
+        /// <summary>Registers the default message-only memory persistence session; business ports select their own persistence.</summary>
         public IServiceCollection AddInMemoryMessagingPersistence()
         {
             services.AddOptions<OutboxOptions>();
             services.TryAddSingleton<InMemoryMessageDatabase>();
             services.TryAddScoped<InMemoryMessagePersistence>();
-            services.TryAddScoped<IUnitOfWork>(sp => sp.GetRequiredService<InMemoryMessagePersistence>());
-            services.TryAddScoped<ITransactionManager>(sp => sp.GetRequiredService<InMemoryMessagePersistence>());
+            services.TryAddScoped<IPersistenceSession>(sp => sp.GetRequiredService<InMemoryMessagePersistence>());
             services.TryAddKeyedScoped<IOutboxStore>(typeof(IOutboxStore), (sp, _) => sp.GetRequiredService<InMemoryMessagePersistence>());
             return services;
         }

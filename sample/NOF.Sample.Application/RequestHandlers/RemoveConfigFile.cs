@@ -7,14 +7,12 @@ namespace NOF.Sample.Application.RequestHandlers;
 
 public class RemoveConfigFile : NOFSampleService.RemoveConfigFile
 {
-    private readonly IConfigNodeRepository _nodes;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IConfigNodeStore _nodes;
     private readonly ICacheService _cache;
 
-    public RemoveConfigFile(IConfigNodeRepository nodes, IUnitOfWork unitOfWork, ICacheService cache)
+    public RemoveConfigFile(IConfigNodeStore nodes, ICacheService cache)
     {
         _nodes = nodes;
-        _unitOfWork = unitOfWork;
         _cache = cache;
     }
 
@@ -33,7 +31,7 @@ public class RemoveConfigFile : NOFSampleService.RemoveConfigFile
             return new InvalidInput(fileNameErrorMessage);
         }
         node.RemoveConfigFile(fileName);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _nodes.SaveChangesAsync(cancellationToken);
 
         // 写后删：清除相关缓存
         await _cache.RemoveAsync(new ConfigNodeByIdCacheKey(id), cancellationToken);

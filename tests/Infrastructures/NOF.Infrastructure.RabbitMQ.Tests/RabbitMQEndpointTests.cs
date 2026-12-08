@@ -49,7 +49,7 @@ public sealed class RabbitMQEndpointTests
         Assert.Equal(Second.Id, rabbit.Operation.Id);
         using var scope = host.Services.CreateScope();
         Assert.Null(scope.ServiceProvider.GetService<IOutbox>());
-        Assert.Null(scope.ServiceProvider.GetService<IUnitOfWork>());
+        Assert.Null(scope.ServiceProvider.GetService<IPersistenceSession>());
     }
 
     [Fact]

@@ -4,7 +4,7 @@
 
 Native NHibernate persistence and Outbox integration.
 
-UseNHibernate selects native configuration, connection and model mapping callbacks. Domain-owned repositories/query ports use ISession in infrastructure; IUnitOfWork and optional transactions share the scoped session with Outbox stores. Configure tenant and value-object mappings through the provider. DatabasePerTenant uses one model/schema for host and tenants; host-only tables may be empty in tenant databases. The framework does not wrap native query APIs or persist consumer receipts.
+UseNHibernate selects native configuration, connection and model mapping callbacks. Domain-owned repositories/query ports use ISession in infrastructure; IPersistenceSession shares the scoped session and explicit transactions with Outbox stores. Configure tenant and value-object mappings through the provider. DatabasePerTenant uses one model/schema for host and tenants; host-only tables may be empty in tenant databases. The framework does not wrap native query APIs or persist consumer receipts.
 
 ## Installation
 

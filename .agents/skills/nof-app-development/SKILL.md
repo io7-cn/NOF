@@ -1,6 +1,6 @@
 ---
 name: nof-app-development
-description: Build .NET applications using the NOF (Neat Opinionated Framework) with clean architecture, RPC/CQRS messaging, provider-neutral persistence, source generators, caching, and OAuth/OIDC. Use when creating or changing a NOF app or when working with abstractions such as IApplicationService, ApplicationService<T>, IOutbox, InvocationContext, IUnitOfWork, aggregate repositories, Result, or CacheKey<T>.
+description: Build .NET applications using the NOF (Neat Opinionated Framework) with clean architecture, RPC/CQRS messaging, provider-neutral persistence, source generators, caching, and OAuth/OIDC. Use when creating or changing a NOF app or when working with abstractions such as IApplicationService, ApplicationService<T>, IOutbox, InvocationContext, IPersistenceSession, aggregate repositories, Result, or CacheKey<T>.
 ---
 
 # NOF Application Development
@@ -16,7 +16,7 @@ MyApp.Application/ application services and handlers, message/event handlers, ma
 MyApp/             host and concrete persistence/transport configuration
 ```
 
-Application code depends on domain-owned aggregate repositories, Application DTO query ports and IUnitOfWork. Do not expose IQueryable, ICollection repositories or tracking operations. Concrete persistence belongs in host/infrastructure implementations. See docs/en/design/persistence-boundaries.md.
+Application owns DTO query ports and may compose domain-owned aggregate repositories with IPersistenceSession in business write stores. Cross-port and Outbox-only handlers can inject the shared IPersistenceSession directly. Do not expose IQueryable, ICollection repositories or tracking operations. Concrete persistence belongs in host/infrastructure implementations. See docs/en/design/persistence-boundaries.md.
 
 ## Application use cases
 
@@ -46,7 +46,7 @@ Generated service operations receive InvocationContext plus CancellationToken; i
 | `IOutbox` | `EnqueueAsync(message, context, headers, ct)` | snapshot an intent in the current unit of work; infrastructure owns delivery |
 | `IEventPublisher` | `PublishAsync(payload, context, ct)` | current-scope in-memory event dispatch |
 
-Save the same scoped `IUnitOfWork` after a deferred dispatch to commit the application changes and outbox record together.
+Save through the shared scoped `IPersistenceSession` after a deferred dispatch to commit the application changes and outbox record together.
 
 `PublishAsEvent()` uses the ambient publisher and current handler context. Prefer an injected `IEventPublisher` and its explicit async API when asynchronous control or test visibility matters.
 
@@ -70,7 +70,7 @@ Save the same scoped `IUnitOfWork` after a deferred dispatch to commit the appli
 |---|---|
 | expose REST HTTP | ordinary feature extension, native groups, MapGet<Service.Operation>, Request/Response rules |
 | invoke operations in process | plain contracts and Service.Operation.InvokeAsync |
-| persist application data | aggregate repositories / DTO query ports / IUnitOfWork; choose the provider in the host |
+| persist application data | aggregate repositories / DTO query ports / IPersistenceSession; choose the provider in the host |
 | cache data | `CacheKey<T>` + `ICacheService`; optionally replace the memory rider with Redis |
 | send cross-boundary work | a concrete client, or IOutbox for transactional work |
 | add an OAuth/OIDC server | native OpenIddict or an external identity provider |

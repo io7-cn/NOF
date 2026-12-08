@@ -62,10 +62,10 @@ public class SqliteInMemoryPersistenceTests
             Assert.Same(concrete, scope.ServiceProvider.GetRequiredService<TestDbContext>());
         }
 
-        var application = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var application = scope.ServiceProvider.GetRequiredService<IPersistenceSession>();
         var publisher = scope.ServiceProvider.GetRequiredService<IOutbox>();
         var sender = scope.ServiceProvider.GetRequiredService<IOutbox>();
-        await using (var transaction = await scope.ServiceProvider.GetRequiredService<ITransactionManager>().BeginTransactionAsync())
+        await using (var transaction = await application.BeginTransactionAsync())
         {
             var state = new ScopedTransactionState { Id = Guid.NewGuid() };
             concrete.Set<ScopedTransactionState>().Add(state);

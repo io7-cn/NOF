@@ -15,7 +15,7 @@ public sealed class DirectMessageEndpointTests
     public async Task Endpoints_ExecuteWithoutPersistence_AndDoNotDeduplicateDeliveries()
     {
         using var host = CreateHost();
-        Assert.Null(host.Services.GetService<IUnitOfWork>());
+        Assert.Null(host.Services.GetService<IPersistenceSession>());
         Assert.Null(host.Services.GetService<IOutbox>());
         Assert.Null(host.Services.GetService<IOutboxStore>());
         using var scope = host.Services.CreateScope();

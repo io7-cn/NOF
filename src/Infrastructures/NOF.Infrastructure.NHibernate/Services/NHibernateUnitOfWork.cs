@@ -4,7 +4,7 @@ using System.Data;
 namespace NOF.Infrastructure.NHibernate;
 
 /// <summary>Shares the native NHibernate session across business ports and framework stores.</summary>
-public sealed class NHibernateUnitOfWork(global::NHibernate.ISession session) : IUnitOfWork, ITransactionManager
+public sealed class NHibernateUnitOfWork(global::NHibernate.ISession session) : IPersistenceSession
 {
     /// <inheritdoc />
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)

@@ -2,7 +2,7 @@
 
 [English](../../en/packages/entity-framework-core.md)
 
-原生 EF Core 上下文、租户/软删除约定，以及共享工作单元与 Outbox 存储。数据库 Provider 通过原始 options builder 配置，不包装原生查询 API。
+原生 EF Core 上下文、租户/软删除约定，以及共享持久化会话与 Outbox 存储。数据库 Provider 通过原始 options builder 配置，不包装原生查询 API。
 
 ## 注册与启动迁移
 
@@ -36,7 +36,7 @@ modelBuilder.Entity<HostSetting>().IsHostOnly();
 
 ## 共享会话与原生配置
 
-同一作用域中的 AppDbContext、NOFDbContext、DbContext、IUnitOfWork 和已启用的消息存储使用同一个原生上下文；原生 SQL 可以参与 ITransactionManager 建立的事务。工厂创建的上下文独立，需要调用者按所有权释放。必须在解析作用域持久化服务之前选定租户。
+同一作用域中的 AppDbContext、NOFDbContext、DbContext、IPersistenceSession 和已启用的消息存储使用同一个原生上下文；原生 SQL 可以参与 IPersistenceSession 建立的事务。工厂创建的上下文独立，需要调用者按所有权释放。必须在解析作用域持久化服务之前选定租户。
 
 UseDbContext 的回调收到原生 DbContextOptionsBuilder<T> 和 DbContextCreationContext，后者包含规范化的 TenantId、DbContextType、TenantMode 与作用域 Services。回调每次创建上下文时执行，同一类型按注册顺序组合，不同上下文类型互不覆盖。只有连接路由不同时，使用这个回调即可；同步创建需要的远程连接信息应由业务依赖预先缓存。
 

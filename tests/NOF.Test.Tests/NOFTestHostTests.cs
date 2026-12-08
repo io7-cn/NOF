@@ -144,7 +144,7 @@ public class NOFTestHostTests
         {
             scope.GetRequiredService<IOutboxStore>().Stage(new NOFOutboxMessage
             { Id = id, MessageType = "test", Payload = [], Headers = "{}" });
-            await scope.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         });
         var messages = await host.ExecuteAsync(async scope =>
             await scope.GetRequiredService<IOutboxStore>().AtomicClaimPendingMessagesAsync().ToListAsync());

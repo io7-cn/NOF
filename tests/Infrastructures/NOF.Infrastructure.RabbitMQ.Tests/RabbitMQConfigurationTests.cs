@@ -82,7 +82,7 @@ public sealed class RabbitMQConfigurationTests
         await host.StartAsync();
         Assert.Equal(new[] { 1, 2 }, calls);
         using var scope = host.Services.CreateScope();
-        Assert.Null(scope.ServiceProvider.GetService<NOF.Application.IUnitOfWork>());
+        Assert.Null(scope.ServiceProvider.GetService<NOF.Application.IPersistenceSession>());
         Assert.DoesNotContain(host.Services.GetServices<IHostedService>(), item => item is OutboxMessageBackgroundService or OutboxCleanupBackgroundService);
         await host.StopAsync();
     }

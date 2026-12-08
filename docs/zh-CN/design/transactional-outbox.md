@@ -10,10 +10,10 @@ Application 通过 IOutbox 暂存传输无关的意图，基础设施 OutboxHand
 var id = await outbox.EnqueueAsync(message, invocation.Context,
     headers: new Dictionary<string, string?> { ["correlation-id"] = correlationId },
     cancellationToken: ct);
-await unitOfWork.SaveChangesAsync(ct);
+await session.SaveChangesAsync(ct);
 ```
 
-EnqueueAsync 返回 ValueTask<Guid>，表示暂存快照的标识，不代表副作用已完成。它立即序列化载荷、Context 和可选 IReadOnlyDictionary<string,string?> Headers，不发送、不保存。业务变更与意图使用同一个作用域工作单元；显式事务还必须 CommitAsync。释放或回滚丢弃未提交意图。EF/NHibernate Store 共享业务的原生会话和事务。开发用内存后端仅保存 Outbox 状态，不提供跨进程持久化或业务实体存储。
+EnqueueAsync 返回 ValueTask<Guid>，表示暂存快照的标识，不代表副作用已完成。它立即序列化载荷、Context 和可选 IReadOnlyDictionary<string,string?> Headers，不发送、不保存。业务变更与意图通过同一个作用域 IPersistenceSession 保存。显式事务还需调用 CommitAsync。释放或回滚丢弃未提交意图。EF/NHibernate Store 共享业务的原生会话和事务。开发用内存后端仅保存 Outbox 状态，不提供跨进程持久化或业务实体存储。
 
 持久化租户具有权威性，显式冲突会被拒绝。保存所有 JSON 标量 Context 项、自定义 Header、规范化租户、稳定消息 ID 和原始 Trace，不保存 Claims、IUserContext 或运行时对象。消息 ID、租户、Trace、X-NOF-Context 是保留键。每次重试在构造 Scoped Handler 前恢复 Context，并提供只读、可直接发送的 OutboxDeliveryContext.Headers。适配器直接转发这些 Header；MessageDelivery 和 OutboxEnqueueOptions 已删除。
 

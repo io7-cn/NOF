@@ -4,7 +4,7 @@ using System.Net.Mail;
 namespace NOF.Sample.Application;
 
 /// <summary>Application stages transport-independent intents and saves them in one unit of work.</summary>
-public sealed class SubmitDemoOrder(IUnitOfWork unitOfWork, IOutbox outbox) : MessageDispatchService.SubmitOrder
+public sealed class SubmitDemoOrder(IPersistenceSession session, IOutbox outbox) : MessageDispatchService.SubmitOrder
 {
     public override async Task<Result> HandleAsync(SubmitDemoOrderRequest request, InvocationContext context, CancellationToken cancellationToken)
     {
@@ -15,7 +15,7 @@ public sealed class SubmitDemoOrder(IUnitOfWork unitOfWork, IOutbox outbox) : Me
         var orderId = Guid.NewGuid();
         await outbox.EnqueueAsync(new OrderCreated(orderId), context.Context, cancellationToken: cancellationToken);
         await outbox.EnqueueAsync(new SendEmail(request.Email, "Created", "Order created.", OrderId: orderId), context.Context, cancellationToken: cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await session.SaveChangesAsync(cancellationToken);
         return new SubmittedDemoOrder(orderId);
     }
 }
