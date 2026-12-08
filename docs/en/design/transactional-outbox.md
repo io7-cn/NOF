@@ -10,10 +10,10 @@ Application code stages transport-independent intents through IOutbox. Infrastru
 var id = await outbox.EnqueueAsync(message, invocation.Context,
     headers: new Dictionary<string, string?> { ["correlation-id"] = correlationId },
     cancellationToken: ct);
-await unitOfWork.SaveChangesAsync(ct);
+await session.SaveChangesAsync(ct);
 ```
 
-EnqueueAsync returns ValueTask<Guid> identifying a staged snapshot, not a completed effect. It serializes the payload and snapshots Context and optional IReadOnlyDictionary<string,string?> Headers immediately, without sending or saving. Save the same scoped unit of work as the business changes; an explicit transaction also requires CommitAsync. Disposal or rollback discards uncommitted intents. Native EF/NHibernate stores share the application's scoped session and transaction. The development memory backend persists Outbox state only and is not process-durable business storage.
+EnqueueAsync returns ValueTask<Guid> identifying a staged snapshot, not a completed effect. It serializes the payload and snapshots Context and optional IReadOnlyDictionary<string,string?> Headers immediately, without sending or saving. Save business changes and Outbox intents through their shared scoped IPersistenceSession. An explicit transaction also requires CommitAsync. Disposal or rollback discards uncommitted intents. Native EF/NHibernate stores share the application's scoped session and transaction. The development memory backend persists Outbox state only and is not process-durable business storage.
 
 The current persistence tenant is authoritative; explicit mismatches are rejected. Every JSON-scalar Context item, explicit header, normalized tenant, stable message ID and original trace is saved. Claims, IUserContext and runtime objects are never serialized. Managed message ID/tenant/trace/X-NOF-Context keys are reserved. Retries restore the saved Context before constructing a scoped handler and preserve read-only, ready-to-send OutboxDeliveryContext.Headers. Forward those headers directly; MessageDelivery and OutboxEnqueueOptions are removed.
 

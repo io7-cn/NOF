@@ -1,6 +1,6 @@
 # Native infrastructure integration
 
-Business handlers depend on aggregate repositories, DTO query ports, IUnitOfWork, ICacheService and application message interfaces. Native DbContext/ISession remain in infrastructure. See docs/en/design/persistence-boundaries.md.
+Business handlers depend on owned write stores, DTO query ports, IPersistenceSession, ICacheService and application message interfaces. Register the provider session separately from business stores that inherit it. Native DbContext/ISession remain in infrastructure. See docs/en/design/persistence-boundaries.md.
 
 AddNOF selects execution only. Concrete capabilities use typed selectors:
 

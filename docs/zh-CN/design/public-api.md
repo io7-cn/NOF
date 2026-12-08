@@ -12,7 +12,7 @@ Contract 只包含声明与数据模型。Application 持有生成的操作基�
 | 完整本地调用 | `Service.Operation.InvokeAsync` 或 `IOperationExecutor.ExecuteAsync` |
 | HTTP | 原生端点模块及 `MapGet<Operation>` 等映射 |
 | 可靠发件 | `IOutbox`，每种负载一个具体 `OutboxHandler<T>` |
-| 持久化 | 业务自行定义的端口、`IUnitOfWork` 与可选事务接口 |
+| 持久化 | 业务自行定义的端口、`IPersistenceSession` 与 `ITransaction` |
 | 共享上下文 | 不可变 `NOF.Abstraction.Context`，Items 只包含 JSON 标量 |
 
 服务接口不需要 partial，方法声明成功业务类型；void 表示不回信，Empty 保留回复与预期失败。宿主策略拒绝不同于业务失败，应匹配具体分支，不比较显示文本；成功消息属于明确的数据模型。

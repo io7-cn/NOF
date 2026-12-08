@@ -41,7 +41,7 @@ public sealed class RabbitMQDeliveryTests
         try
         {
             Assert.Null(host.Services.GetService<IOutbox>());
-            Assert.Null(host.Services.GetService<IUnitOfWork>());
+            Assert.Null(host.Services.GetService<IPersistenceSession>());
             var bytes = host.Services.GetRequiredService<IObjectSerializer>().Serialize(new Work(), typeof(Work));
             var delivery = consumer!.HandleBasicDeliverAsync("consumer", 7, false, "", "work",
                 new BasicProperties { MessageId = "native/non-guid/id" }, bytes);

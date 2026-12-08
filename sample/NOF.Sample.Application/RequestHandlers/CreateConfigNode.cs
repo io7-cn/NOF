@@ -7,16 +7,14 @@ namespace NOF.Sample.Application.RequestHandlers;
 
 public class CreateConfigNode : NOFSampleService.CreateConfigNode
 {
-    private readonly IConfigNodeRepository _nodes;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IConfigNodeStore _nodes;
     private readonly ICacheService _cache;
 
     public CreateConfigNode(
-        IConfigNodeRepository nodes, IUnitOfWork unitOfWork,
+        IConfigNodeStore nodes,
         ICacheService cache)
     {
         _nodes = nodes;
-        _unitOfWork = unitOfWork;
         _cache = cache;
     }
 
@@ -40,7 +38,7 @@ public class CreateConfigNode : NOFSampleService.CreateConfigNode
 
         var node = ConfigNode.Create(name, parentId);
         _nodes.Add(node);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _nodes.SaveChangesAsync(cancellationToken);
 
         // 写后删：清除相关缓存
         await _cache.RemoveAsync(new ConfigNodeByNameCacheKey(name), cancellationToken);

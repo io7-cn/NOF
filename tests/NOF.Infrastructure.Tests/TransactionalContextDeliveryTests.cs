@@ -36,7 +36,7 @@ public sealed class TransactionalContextDeliveryTests
         {
             id = await scope.ServiceProvider.GetRequiredService<IOutbox>().EnqueueAsync(new Work("payload"),
                 Context.Empty.WithItems(snapshot), new Dictionary<string, string?> { ["custom"] = "header" });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         }
         snapshot["correlation"] = "mutated after commit";
         Assert.Null(probe.Received);

@@ -8,7 +8,7 @@ namespace NOF.Infrastructure;
 
 /// <summary>Stages and processes memory messages through one scoped unit of work, without an ORM facade.</summary>
 public sealed class InMemoryMessagePersistence(InMemoryMessageDatabase database, IOptions<OutboxOptions> options)
-    : IOutboxStore, IUnitOfWork, ITransactionManager
+    : IOutboxStore, IPersistenceSession
 {
     private readonly InMemoryMessageDatabase.TenantMessages _state = database.ForTenant(TenantId.Normalize(Context.Current.TenantId));
     private readonly List<NOFOutboxMessage> _staged = [];

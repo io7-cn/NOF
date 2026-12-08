@@ -7,14 +7,12 @@ namespace NOF.Sample.Application.RequestHandlers;
 
 public class AddOrUpdateConfigFile : NOFSampleService.AddOrUpdateConfigFile
 {
-    private readonly IConfigNodeRepository _nodes;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IConfigNodeStore _nodes;
     private readonly ICacheService _cache;
 
-    public AddOrUpdateConfigFile(IConfigNodeRepository nodes, IUnitOfWork unitOfWork, ICacheService cache)
+    public AddOrUpdateConfigFile(IConfigNodeStore nodes, ICacheService cache)
     {
         _nodes = nodes;
-        _unitOfWork = unitOfWork;
         _cache = cache;
     }
 
@@ -38,7 +36,7 @@ public class AddOrUpdateConfigFile : NOFSampleService.AddOrUpdateConfigFile
         }
 
         node.AddOrUpdateConfigFile(fileName, content);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _nodes.SaveChangesAsync(cancellationToken);
 
         // 写后删：清除相关缓存
         await _cache.RemoveAsync(new ConfigNodeByIdCacheKey(id), cancellationToken);

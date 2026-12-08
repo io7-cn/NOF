@@ -24,7 +24,7 @@ Typical dependency direction is `Host -> Application`, `Application -> Domain + 
 - RPC: `IApplicationService`, `ApplicationService<TService>`, generated nested operation bases and static Service.Operation.InvokeAsync entries; no client interfaces or implementations are generated.
 - Messaging: inbound void-returning ApplicationService operations use adapter-owned endpoints (RabbitMQ MapQueue only; Memory may expose subscriptions). Immediate calls use concrete clients. Application stages generic intents through IOutbox; infrastructure OutboxHandler<T> classes infer dispatch identity from T without MessageType/SchemaVersion declarations and AddApplicationPart registers their scoped adapters; AddOutbox() explicitly enables staging and workers. See docs/en/design/transactional-outbox.md.
 - In-process events: `LocalEventHandler<T>`, `IEventPublisher`, `PublishAsEvent()`.
-- Persistence: domain-owned aggregate repositories, Application DTO query ports and IUnitOfWork; explicit transactions use ITransactionManager/ITransaction. Core generic ORM/query contracts are removed; see docs/en/design/persistence-boundaries.md.
+- Persistence: domain-owned aggregate repositories and Application DTO query ports. IPersistenceSession saves staged work and creates explicit ITransaction instances. Application write stores may compose the domain repository and session. Core generic ORM/query contracts are removed; see docs/en/design/persistence-boundaries.md.
 - Caching and mapping: `ICacheService`, `CacheKey<T>`, `IMapper`, `ProjectTo<TDestination>()`.
 - Match the declared business success or the Application-generated concrete failure branches. A reply with no payload uses Empty; there is no shared generic Result. Success/Success<T> and WithMessage are removed; successful messages belong to explicit business DTOs. Do not use removed `IsSuccess`, `Extra` or reflective result projections. See `docs/en/design/result-unions.md`.
 - Responses: plain business values, Empty, Optional<T>, or FailureCase-generated operation-specific Result unions. Generic Contract Result types are removed.
@@ -74,7 +74,7 @@ Add Redis and RabbitMQ through `builder.Services.AddCacheService().AddRedisCache
 
 ## Persistence Convention
 
-Application code depends on aggregate repositories, DTO query ports and IUnitOfWork. The host owns `NOFDbContext`, EF model configuration, migrations, and the call to `UseDbContext<T>()`.
+Application code depends on business write stores and DTO query ports. Cross-port and Outbox-only handlers may inject IPersistenceSession directly. The host owns `NOFDbContext`, EF model configuration, migrations, and the call to `UseDbContext<T>()`.
 
 Deferred messages are staged in the current unit of work and become transactional only when the same context saves successfully:
 

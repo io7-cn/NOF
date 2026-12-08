@@ -27,7 +27,7 @@ public sealed class InMemoryServiceCollectionExtensionsTests
         using var observer = provider.CreateScope();
         var reader = observer.ServiceProvider.GetRequiredService<IOutboxStore>();
         Assert.Empty(await reader.AtomicClaimPendingMessagesAsync().ToListAsync());
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         var first = Assert.Single(await reader.AtomicClaimPendingMessagesAsync(claimTimeout: TimeSpan.FromTicks(-1)).ToListAsync());
         var second = Assert.Single(await reader.AtomicClaimPendingMessagesAsync().ToListAsync());
         Assert.NotEqual(first.ClaimedBy, second.ClaimedBy);
@@ -42,9 +42,10 @@ public sealed class InMemoryServiceCollectionExtensionsTests
     {
         using var provider = CreateProvider();
         using var scope = provider.CreateScope();
-        await using var transaction = await scope.ServiceProvider.GetRequiredService<ITransactionManager>().BeginTransactionAsync();
+        var session = scope.ServiceProvider.GetRequiredService<IPersistenceSession>();
+        await using var transaction = await session.BeginTransactionAsync();
         scope.ServiceProvider.GetRequiredService<IOutboxStore>().Stage(Intent());
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await session.SaveChangesAsync();
         using var observer = provider.CreateScope();
         var reader = observer.ServiceProvider.GetRequiredService<IOutboxStore>();
         Assert.Empty(await reader.AtomicClaimPendingMessagesAsync().ToListAsync());
@@ -67,7 +68,7 @@ public sealed class InMemoryServiceCollectionExtensionsTests
         using (var scope = provider.CreateScope())
         {
             scope.ServiceProvider.GetRequiredService<IOutboxStore>().Stage(Intent());
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         }
         using (Context.PushCurrent(Context.Empty.WithTenantId("second")))
         using (var scope = provider.CreateScope())

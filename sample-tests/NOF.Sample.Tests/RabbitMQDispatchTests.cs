@@ -61,7 +61,7 @@ public sealed class RabbitMQDispatchTests
             id = await scope.ServiceProvider.GetRequiredService<IOutbox>().EnqueueAsync(
                 new SendEmail("headers@example.test", "Headers", "Snapshot"), Context.Empty, headers);
             headers["correlation-id"] = "changed";
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         }
         await producer.StartAsync();
         var deliveries = consumer.Services.GetRequiredService<DeliveryProbe>();

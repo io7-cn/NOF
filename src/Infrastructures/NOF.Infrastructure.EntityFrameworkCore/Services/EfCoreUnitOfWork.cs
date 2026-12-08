@@ -6,7 +6,7 @@ using EfDbContextTransaction = Microsoft.EntityFrameworkCore.Storage.IDbContextT
 namespace NOF.Infrastructure.EntityFrameworkCore;
 
 /// <summary>Shares the native scoped DbContext across business ports and framework stores.</summary>
-public sealed class EfCoreUnitOfWork(DbContext context) : IUnitOfWork, ITransactionManager
+public sealed class EfCoreUnitOfWork(DbContext context) : IPersistenceSession
 {
     /// <inheritdoc />
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)

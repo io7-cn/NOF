@@ -29,7 +29,7 @@ Stop `sample-notifications` in the dashboard, submit another order, then restart
 
 ## Where routing lives
 
-Application stages two transport-independent intents in the same `IUnitOfWork` and saves once:
+Application stages two transport-independent intents in the same `IPersistenceSession` and saves once:
 
 ```csharp
 await outbox.EnqueueAsync(new OrderCreated(orderId), context, cancellationToken: ct);
@@ -91,7 +91,7 @@ Both hosts call AddRabbitMQ with the connection string injected by Aspire. The p
 
 ## Persistence and verification
 
-The producer selects native EF/PostgreSQL, calls AddOutbox and stages both intents with the business unit of work. The receiver chooses native EF/SQLite for its own projection data; MapQueue enables no Outbox/Inbox persistence. Each operation directly awaits INotificationReceipts.RecordAsync. The port executes a parameterized SQLite INSERT ... ON CONFLICT DO NOTHING against a tenant-scoped unique (IdempotencyKey, Kind, TenantId) index. An order ID supplies the business key; mail without an order uses its stable message ID. Different transport IDs for the same order still yield one projection per kind. A separate query-before-insert is not used.
+The producer selects native EF/PostgreSQL, calls AddOutbox and stages both intents in the shared persistence session. The receiver chooses native EF/SQLite for its own projection data; MapQueue enables no Outbox/Inbox persistence. Each operation directly awaits INotificationReceipts.RecordAsync. The port executes a parameterized SQLite INSERT ... ON CONFLICT DO NOTHING against a tenant-scoped unique (IdempotencyKey, Kind, TenantId) index. An order ID supplies the business key; mail without an order uses its stable message ID. Different transport IDs for the same order still yield one projection per kind. A separate query-before-insert is not used.
 
 RabbitMQ ACK follows the operation's committed projection, not receipt acceptance. A commit/ACK failure can redeliver; the unique business key keeps the projection unchanged. The mail operation only simulates mail by recording a projection. A real SMTP/provider effect needs an Outbox/provider idempotency contract; recording a row alone cannot make that effect atomic.
 

@@ -18,7 +18,7 @@ Contract 为共享权限模型引用 Abstraction；Abstraction 不依赖其他 N
 
 ## 持久化异常
 
-Application 保留 IUnitOfWork 与最小事务接口，不定义数据库异常。保存只提供调用方确实需要区分的标准语义：
+Application 通过 IPersistenceSession 提供保存和显式事务，不定义数据库异常。保存只提供调用方确实需要区分的标准语义：
 
 | 情形 | 传播异常 |
 |---|---|

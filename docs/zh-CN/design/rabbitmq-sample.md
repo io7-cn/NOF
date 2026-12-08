@@ -29,7 +29,7 @@ curl "$RECEIVER/api/messages/receipts?orderId=<generated-guid>"
 
 ## 基础设施层手动路由
 
-Application 只在同一个 `IUnitOfWork` 暂存两种传输无关的意图，最后保存一次：
+Application 只在同一个 `IPersistenceSession` 暂存两种传输无关的意图，最后保存一次：
 
 ```csharp
 await outbox.EnqueueAsync(new OrderCreated(orderId), context, cancellationToken: ct);
@@ -89,7 +89,7 @@ await channel.QueueBindAsync(queue, RabbitMQDemoRoutes.OrderEventsExchange, "ord
 
 ## 持久化与验证
 
-生产者选择原生 EF/PostgreSQL，调用 AddOutbox，在同一业务工作单元中保存两条意图。接收者选择 EF/SQLite 仅用于业务投影，MapQueue 不安装 Outbox/Inbox 持久化。操作直接等待 INotificationReceipts.RecordAsync；该端口使用参数化 SQLite INSERT ... ON CONFLICT DO NOTHING，依赖 按租户隔离的 (IdempotencyKey, Kind, TenantId) 唯一索引。订单 ID 是业务键；无订单的邮件使用稳定消息 ID。同一订单即使有不同传输 ID，每种投影也只生成一次，不使用先查询后插入。
+生产者选择原生 EF/PostgreSQL，调用 AddOutbox，在共享持久化会话中保存两条意图。接收者选择 EF/SQLite 仅用于业务投影，MapQueue 不安装 Outbox/Inbox 持久化。操作直接等待 INotificationReceipts.RecordAsync；该端口使用参数化 SQLite INSERT ... ON CONFLICT DO NOTHING，依赖 按租户隔离的 (IdempotencyKey, Kind, TenantId) 唯一索引。订单 ID 是业务键；无订单的邮件使用稳定消息 ID。同一订单即使有不同传输 ID，每种投影也只生成一次，不使用先查询后插入。
 
 RabbitMQ 在操作的业务投影提交后 ACK，不再确认收件入库。提交与 ACK 之间失败会重投，唯一业务键使投影保持不变。邮件操作仅用投影模拟发送，真实 SMTP/服务商副作用需要 Outbox 或服务商幂等约定，单独记录一行不能让外部发送具有事务性。
 

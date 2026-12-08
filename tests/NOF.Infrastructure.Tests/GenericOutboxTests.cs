@@ -46,7 +46,7 @@ public sealed class GenericOutboxTests
             Assert.False(await observer.ServiceProvider.GetRequiredService<DbContext>().Set<NOFOutboxMessage>().AnyAsync());
         }
         Assert.Empty(host.Services.GetRequiredService<Probe>().Attempts);
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         var record = await ReadAsync(host, id);
         Assert.Equal(typeof(Work).ToString(), record.MessageType);
         Assert.Equal("before", host.Services.GetRequiredService<IObjectSerializer>().Deserialize<Work>(record.Payload)!.Value);
@@ -75,7 +75,7 @@ public sealed class GenericOutboxTests
             id = await scope.ServiceProvider.GetRequiredService<IOutbox>().EnqueueAsync(new Work { Value = "retry" },
                 Context.Empty.WithItem("correlation", "unchanged").WithItem("count", 7), headers);
             headers["partition"] = "mutated";
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         }
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         await host.StartAsync(timeout.Token);
@@ -120,7 +120,7 @@ public sealed class GenericOutboxTests
             var headers = new Dictionary<string, string?> { ["partition"] = "stream" };
             unknown = await outbox.EnqueueAsync(new Work { Value = "unknown" }, Context.Empty, headers);
             follower = await outbox.EnqueueAsync(new Work { Value = "follower" }, Context.Empty, headers);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         }
         using (var scope = host.Services.CreateScope())
         {
@@ -274,7 +274,7 @@ public sealed class GenericOutboxTests
         var outbox = scope.ServiceProvider.GetRequiredService<IOutbox>();
         await Assert.ThrowsAsync<InvalidOperationException>(() => outbox.EnqueueAsync(new Work(), Context.Empty.WithTenantId("other")).AsTask());
         await Assert.ThrowsAsync<InvalidOperationException>(() => outbox.EnqueueAsync("unregistered", Context.Empty).AsTask());
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         Assert.False(await scope.ServiceProvider.GetRequiredService<DbContext>().Set<NOFOutboxMessage>().AnyAsync());
     }
 
@@ -290,7 +290,7 @@ public sealed class GenericOutboxTests
         var outbox = scope.ServiceProvider.GetRequiredService<IOutbox>();
         await Assert.ThrowsAsync<ArgumentException>(() => outbox.EnqueueAsync(new Work(), Context.Empty,
             new Dictionary<string, string?> { [name] = "override" }).AsTask());
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         Assert.False(await scope.ServiceProvider.GetRequiredService<DbContext>().Set<NOFOutboxMessage>().AnyAsync());
     }
 
@@ -351,7 +351,7 @@ public sealed class GenericOutboxTests
     {
         using var scope = host.Services.CreateScope();
         var id = await scope.ServiceProvider.GetRequiredService<IOutbox>().EnqueueAsync(value, Context.Empty);
-        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
         return id;
     }
 
