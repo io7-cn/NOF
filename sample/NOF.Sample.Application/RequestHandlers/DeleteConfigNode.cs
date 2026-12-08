@@ -6,17 +6,15 @@ namespace NOF.Sample.Application.RequestHandlers;
 
 public class DeleteConfigNode : NOFSampleService.DeleteConfigNode
 {
-    private readonly IConfigNodeRepository _nodes;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IConfigNodeStore _nodes;
     private readonly ICacheService _cache;
     private readonly IConfigNodeQueries _queries;
 
     public DeleteConfigNode(
-        IConfigNodeRepository nodes, IUnitOfWork unitOfWork,
+        IConfigNodeStore nodes,
         IConfigNodeQueries queries, ICacheService cache)
     {
         _nodes = nodes;
-        _unitOfWork = unitOfWork;
         _cache = cache;
         _queries = queries;
     }
@@ -39,7 +37,7 @@ public class DeleteConfigNode : NOFSampleService.DeleteConfigNode
 
         node.MarkAsDeleted();
         _nodes.Remove(node);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _nodes.SaveChangesAsync(cancellationToken);
 
         // 写后删：清除相关缓存
         await _cache.RemoveAsync(new ConfigNodeByIdCacheKey(id), cancellationToken);

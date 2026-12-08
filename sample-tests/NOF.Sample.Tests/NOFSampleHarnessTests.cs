@@ -124,6 +124,26 @@ public sealed class NOFSampleHarnessTests
         });
     }
 
+    [Fact]
+    public async Task ConfigNodeStore_BeginsTransactionsOnTheScopedProviderSession()
+    {
+        await using var host = await CreateHostAsync();
+        await host.ExecuteAsync(async scope =>
+        {
+            scope.SetTenant("tenant-store");
+            var store = scope.GetRequiredService<IConfigNodeStore>();
+            Assert.Same(store, scope.GetRequiredService<IConfigNodeRepository>());
+            Assert.IsType<EfCoreUnitOfWork>(scope.GetRequiredService<IPersistenceSession>());
+
+            var dbContext = scope.GetRequiredService<DbContext>();
+            await using (await store.BeginTransactionAsync())
+            {
+                Assert.NotNull(dbContext.Database.CurrentTransaction);
+            }
+            Assert.Null(dbContext.Database.CurrentTransaction);
+        });
+    }
+
     private static Task<NOFTestHost> CreateHostAsync()
     {
         var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder().AddNOFTest();

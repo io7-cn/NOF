@@ -9,9 +9,16 @@ using NOF.Sample.Application.Entities;
 namespace NOF.Sample.Persistence;
 
 /// <summary>Infrastructure implementation of aggregate and read-model ports, sharing the scoped provider session.</summary>
-[AutoInject(ServiceLifetime.Scoped)]
-public sealed class ConfigNodePersistence(DbContext session) : IConfigNodeRepository, IConfigNodeQueries, IConfigNodeHierarchyStore
+[AutoInject(ServiceLifetime.Scoped, RegisterTypes = [typeof(IConfigNodeStore), typeof(IConfigNodeRepository),
+    typeof(IConfigNodeQueries), typeof(IConfigNodeHierarchyStore)])]
+public sealed class ConfigNodePersistence(DbContext session, IPersistenceSession persistenceSession)
+    : IConfigNodeStore, IConfigNodeQueries, IConfigNodeHierarchyStore
 {
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default)
+        => persistenceSession.SaveChangesAsync(cancellationToken);
+    public Task<ITransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
+        => persistenceSession.BeginTransactionAsync(cancellationToken);
+
     public Task<ConfigNode?> GetAsync(ConfigNodeId id, CancellationToken cancellationToken = default)
         => session.Set<ConfigNode>().FirstOrDefaultAsync(node => node.Id == id, cancellationToken);
     public Task<bool> ExistsAsync(ConfigNodeId id, CancellationToken cancellationToken = default)

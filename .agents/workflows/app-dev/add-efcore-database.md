@@ -98,10 +98,14 @@ dotnet ef database update --project MyApp --startup-project MyApp --context AppD
 
 ## Application-Layer Usage
 
-Application handlers inject `IDbContext` or `IRepository<T>`, not EF Core `DbContext`:
+Application write handlers can inject a business store that composes the aggregate repository and IPersistenceSession. The host implements it using the scoped EF Core context and provider session.
 
 ```csharp
-public sealed class CreateOrder(IOrderRepository orders, IUnitOfWork unitOfWork) : OrderService.CreateOrder
+public interface IOrderStore : IOrderRepository, IPersistenceSession
+{
+}
+
+public sealed class CreateOrder(IOrderStore orders) : OrderService.CreateOrder
 {
     public override async Task<Empty> HandleAsync(
         CreateOrderRequest request,
@@ -110,7 +114,7 @@ public sealed class CreateOrder(IOrderRepository orders, IUnitOfWork unitOfWork)
     {
         var order = Order.Create(EmailAddress.From(request.CustomerEmail));
         orders.Add(order);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await orders.SaveChangesAsync(cancellationToken);
         return Empty.Instance;
     }
 }

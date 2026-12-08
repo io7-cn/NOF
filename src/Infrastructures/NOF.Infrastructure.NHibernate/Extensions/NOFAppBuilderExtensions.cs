@@ -21,8 +21,7 @@ public static partial class NOFInfrastructureExtensions
                 sp.GetRequiredService<NHibernateSessionFactoryRegistry>()
                     .OpenSession(TenantId.Normalize(Context.Current.TenantId))));
             builder.Services.AddScoped<NHibernateUnitOfWork>();
-            builder.Services.Replace(ServiceDescriptor.Scoped<IUnitOfWork>(sp => sp.GetRequiredService<NHibernateUnitOfWork>()));
-            builder.Services.Replace(ServiceDescriptor.Scoped<ITransactionManager>(sp => sp.GetRequiredService<NHibernateUnitOfWork>()));
+            builder.Services.Replace(ServiceDescriptor.Scoped<IPersistenceSession>(sp => sp.GetRequiredService<NHibernateUnitOfWork>()));
             builder.Services.Replace(ServiceDescriptor.KeyedScoped<IOutboxStore, NHibernateOutboxStore>(typeof(IOutboxStore)));
 
             return new NHibernateSelector(builder);

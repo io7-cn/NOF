@@ -12,7 +12,7 @@ Contract contains declarations and data models only. Application owns generated 
 | Complete local invocation | `Service.Operation.InvokeAsync` or `IOperationExecutor.ExecuteAsync` |
 | HTTP | Native endpoint modules and `MapGet<Operation>` / related mappings |
 | Durable outgoing work | `IOutbox`, one concrete `OutboxHandler<T>` per payload type |
-| Persistence | Application-owned ports, `IUnitOfWork` and optional transaction interfaces |
+| Persistence | Application-owned ports, `IPersistenceSession` and `ITransaction` |
 | Shared context | Immutable `NOF.Abstraction.Context` with JSON scalar items |
 
 Service interfaces are not partial. Methods declare their successful business type; void means no reply, while Empty retains a reply and expected failures. Host policy rejection is distinct from a business failure. Match concrete cases, never display text. Successful messages belong to explicit data models.

@@ -38,6 +38,6 @@ public sealed class HostEnvironmentRegistrationTests
         app.MapHealthChecks("/health");
         app.MapHealthChecks("/alive");
 
-        Assert.Null(app.Services.GetService<Application.IUnitOfWork>());
+        Assert.Null(app.Services.GetService<Application.IPersistenceSession>());
     }
 }

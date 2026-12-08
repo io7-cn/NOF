@@ -18,7 +18,7 @@ Contract references Abstraction to share the permission models. Abstraction refe
 
 ## Persistence failures
 
-Application retains IUnitOfWork and the minimal transaction interfaces without defining database exceptions. Saving has only the standard distinctions needed by callers:
+Application exposes saving and explicit transactions through IPersistenceSession without defining database exceptions. Saving has only the standard distinctions needed by callers:
 
 | Event | Reported failure |
 |---|---|

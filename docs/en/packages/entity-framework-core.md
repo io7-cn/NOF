@@ -82,9 +82,9 @@ For lightweight local or test scenarios, call `AddNOFEntityFrameworkCore()` to r
 ### Sharing native operations with Application persistence
 
 `UseDbContext<AppDbContext>()` resolves `AppDbContext`, `NOFDbContext`, `DbContext`,
-and the infrastructure session / application IUnitOfWork adapter over the same scoped instance. A Host
+and the application IPersistenceSession adapter over the same scoped instance. A Host
 implementation can inject `AppDbContext` to execute provider-specific SQL and join
-the transaction started through ITransactionManager. Factory-created contexts are independent.
+the transaction started through IPersistenceSession. Factory-created contexts are independent.
 See [persistence boundaries](../design/persistence-boundaries.md) for connection,
 transaction, tenant, and retry requirements.
 
@@ -202,7 +202,7 @@ Applications upgrading from a version where soft delete was enabled by default s
 `ConfigureNOFDbContextOptions(nof => nof.SoftDeleteEnabled = true)` before generating or applying further migrations if they intend to preserve
 their existing delete columns, indexes, filters, and behavior.
 
-Business handlers use aggregate repositories, DTO query ports and IUnitOfWork. Infrastructure adapters use native DbContext and EF query/mapping APIs. The cross-ORM session/query/model layer is removed; EF-specific model extensions implement IEFCoreModelConfiguration with ModelBuilder. See [persistence boundaries](../../../docs/en/design/persistence-boundaries.md).
+Business handlers use business write stores, DTO query ports and IPersistenceSession. Infrastructure adapters use native DbContext and EF query/mapping APIs. The cross-ORM session/query/model layer is removed; EF-specific model extensions implement IEFCoreModelConfiguration with ModelBuilder. See [persistence boundaries](../../../docs/en/design/persistence-boundaries.md).
 
 ## Native configuration boundary and migration
 

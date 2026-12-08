@@ -72,7 +72,7 @@ public sealed class MessageCapabilityRegistrationTests
         {
             using var scope = host.Services.CreateScope();
             var id = await scope.ServiceProvider.GetRequiredService<IOutbox>().EnqueueAsync(new Work("pending"), Context.Empty);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
             using var observer = host.Services.CreateScope();
             var record = await observer.ServiceProvider.GetRequiredService<DbContext>().Set<NOFOutboxMessage>().SingleAsync(item => item.Id == id);
             Assert.Equal(OutboxMessageStatus.Pending, record.Status);

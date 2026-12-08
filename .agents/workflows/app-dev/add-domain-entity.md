@@ -130,7 +130,11 @@ The handler is registered by its generated assembly initializer when the contain
 ## 5. Persist from the Application Layer
 
 ```csharp
-public sealed class CreateOrder(IOrderRepository orders, IUnitOfWork unitOfWork) : OrderService.CreateOrder
+public interface IOrderStore : IOrderRepository, IPersistenceSession
+{
+}
+
+public sealed class CreateOrder(IOrderStore orders) : OrderService.CreateOrder
 {
     public override async Task<Empty> HandleAsync(
         CreateOrderRequest request,
@@ -139,10 +143,10 @@ public sealed class CreateOrder(IOrderRepository orders, IUnitOfWork unitOfWork)
     {
         var order = Order.Create(EmailAddress.From(request.CustomerEmail));
         orders.Add(order);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await orders.SaveChangesAsync(cancellationToken);
         return Empty.Instance;
     }
 }
 ```
 
-Application code uses owned aggregate/query interfaces and IUnitOfWork. Concrete EF Core `DbContext` and `NOFDbContext` stay in the host project.
+The host registers IOrderStore as a business port. Its adapter delegates saving and transaction creation to the provider's scoped IPersistenceSession. Concrete EF Core `DbContext` and `NOFDbContext` stay in the host project.

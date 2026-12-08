@@ -38,7 +38,7 @@ public sealed class NHibernateNativeStoreTests
             var outbox = scope.ServiceProvider.GetRequiredService<IOutboxStore>();
             var id = Guid.NewGuid();
             outbox.Stage(new NOFOutboxMessage { Id = id, MessageType = "native", Payload = [1], Headers = "{}" });
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPersistenceSession>().SaveChangesAsync();
             var first = Assert.Single(await outbox.AtomicClaimPendingMessagesAsync(claimTimeout: TimeSpan.FromSeconds(-1)).ToListAsync());
             var second = Assert.Single(await outbox.AtomicClaimPendingMessagesAsync().ToListAsync());
             Assert.Equal(id, first.Id);
