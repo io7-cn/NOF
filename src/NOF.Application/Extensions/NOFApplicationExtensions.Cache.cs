@@ -166,7 +166,7 @@ public static partial class NOFApplicationExtensions
         /// <typeparam name="TValue">The type of the cached value.</typeparam>
         /// <param name="key">The cache key.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
-        public async ValueTask<Optional<TimeSpan>> GetTimeToLiveAsync<TValue>(CacheKey<TValue> key,
+        public async ValueTask<TimeSpan?> GetTimeToLiveAsync<TValue>(CacheKey<TValue> key,
             CancellationToken cancellationToken = default)
             => await cacheService.GetTimeToLiveAsync(key.Key, cancellationToken);
 
@@ -202,7 +202,7 @@ public static partial class NOFApplicationExtensions
         /// <param name="expiration">The lock expiration time.</param>
         /// <param name="timeout">The maximum time to wait for the lock.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
-        public async ValueTask<Optional<IDistributedLock>> TryAcquireLockAsync<TValue>(CacheKey<TValue> key,
+        public async ValueTask<IDistributedLock?> TryAcquireLockAsync<TValue>(CacheKey<TValue> key,
             TimeSpan expiration,
             TimeSpan timeout,
             CancellationToken cancellationToken = default)

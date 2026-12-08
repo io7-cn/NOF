@@ -2,7 +2,6 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Options;
 using NOF.Application;
-using NOF.Contract;
 using System.Globalization;
 using System.Net;
 using System.Runtime.CompilerServices;
@@ -142,7 +141,7 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageReadResult>> OpenReadAsync(
+    public async ValueTask<ObjectStorageReadResult?> OpenReadAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default)
@@ -156,15 +155,13 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
         }
         catch (AmazonS3Exception exception) when (IsNotFound(exception))
         {
-            return Optional.None;
+            return null;
         }
 
         try
         {
             var info = ToObjectInfo(bucketName, objectKey, response);
-            return Optional.Of(new ObjectStorageReadResult(
-                new ResponseOwningStream(response),
-                info));
+            return new ObjectStorageReadResult(new ResponseOwningStream(response), info);
         }
         catch
         {
@@ -174,7 +171,7 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageObjectInfo>> GetInfoAsync(
+    public async ValueTask<ObjectStorageObjectInfo?> GetInfoAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default)
@@ -187,11 +184,11 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
                 bucketName,
                 objectKey,
                 cancellationToken);
-            return Optional.Of(ToObjectInfo(bucketName, objectKey, response));
+            return ToObjectInfo(bucketName, objectKey, response);
         }
         catch (AmazonS3Exception exception) when (IsNotFound(exception))
         {
-            return Optional.None;
+            return null;
         }
     }
 
@@ -200,7 +197,7 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default)
-        => (await GetInfoAsync(bucketName, objectKey, cancellationToken)).HasValue;
+        => await GetInfoAsync(bucketName, objectKey, cancellationToken) is not null;
 
     /// <inheritdoc />
     public async ValueTask<bool> DeleteAsync(
@@ -226,7 +223,7 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageObjectInfo>> CopyAsync(
+    public async ValueTask<ObjectStorageObjectInfo?> CopyAsync(
         string sourceBucketName,
         string sourceObjectKey,
         string destinationBucketName,
@@ -236,13 +233,13 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
         ValidateLocation(sourceBucketName, sourceObjectKey);
         ValidateLocation(destinationBucketName, destinationObjectKey);
 
-        var sourceInfo = await GetInfoAsync(
+        var source = await GetInfoAsync(
             sourceBucketName,
             sourceObjectKey,
             cancellationToken);
-        if (!sourceInfo.HasValue)
+        if (source is null)
         {
-            return Optional.None;
+            return null;
         }
 
         try
@@ -256,8 +253,7 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
                     DestinationKey = destinationObjectKey
                 },
                 cancellationToken);
-            var source = sourceInfo.Value;
-            return Optional.Of(new ObjectStorageObjectInfo(
+            return new ObjectStorageObjectInfo(
                 destinationBucketName,
                 destinationObjectKey,
                 source.ContentLength,
@@ -267,11 +263,11 @@ public sealed class AmazonS3ObjectStorageRider : IObjectStorageRider
                 source.ContentEncoding,
                 source.CacheControl,
                 source.ContentDisposition,
-                source.Metadata));
+                source.Metadata);
         }
         catch (AmazonS3Exception exception) when (IsNotFound(exception))
         {
-            return Optional.None;
+            return null;
         }
     }
 

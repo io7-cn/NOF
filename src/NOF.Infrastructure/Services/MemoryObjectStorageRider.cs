@@ -1,5 +1,4 @@
 using NOF.Application;
-using NOF.Contract;
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
@@ -52,7 +51,7 @@ public sealed class MemoryObjectStorageRider : IObjectStorageRider, IDisposable
     }
 
     /// <inheritdoc />
-    public ValueTask<Optional<ObjectStorageReadResult>> OpenReadAsync(
+    public ValueTask<ObjectStorageReadResult?> OpenReadAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default)
@@ -62,16 +61,16 @@ public sealed class MemoryObjectStorageRider : IObjectStorageRider, IDisposable
 
         if (!_state.Objects.TryGetValue(new ObjectIdentifier(bucketName, objectKey), out var storedObject))
         {
-            return ValueTask.FromResult<Optional<ObjectStorageReadResult>>(Optional.None);
+            return ValueTask.FromResult<ObjectStorageReadResult?>(null);
         }
 
         Stream content = new MemoryStream(storedObject.Content, writable: false);
-        return ValueTask.FromResult(Optional.Of(
-            new ObjectStorageReadResult(content, storedObject.Info)));
+        return ValueTask.FromResult<ObjectStorageReadResult?>(
+            new ObjectStorageReadResult(content, storedObject.Info));
     }
 
     /// <inheritdoc />
-    public ValueTask<Optional<ObjectStorageObjectInfo>> GetInfoAsync(
+    public ValueTask<ObjectStorageObjectInfo?> GetInfoAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default)
@@ -79,10 +78,10 @@ public sealed class MemoryObjectStorageRider : IObjectStorageRider, IDisposable
         ValidateLocation(bucketName, objectKey);
         cancellationToken.ThrowIfCancellationRequested();
 
-        return ValueTask.FromResult(
+        return ValueTask.FromResult<ObjectStorageObjectInfo?>(
             _state.Objects.TryGetValue(new ObjectIdentifier(bucketName, objectKey), out var storedObject)
-                ? Optional.Of(storedObject.Info)
-                : Optional.None);
+                ? storedObject.Info
+                : null);
     }
 
     /// <inheritdoc />
@@ -110,7 +109,7 @@ public sealed class MemoryObjectStorageRider : IObjectStorageRider, IDisposable
     }
 
     /// <inheritdoc />
-    public ValueTask<Optional<ObjectStorageObjectInfo>> CopyAsync(
+    public ValueTask<ObjectStorageObjectInfo?> CopyAsync(
         string sourceBucketName,
         string sourceObjectKey,
         string destinationBucketName,
@@ -125,7 +124,7 @@ public sealed class MemoryObjectStorageRider : IObjectStorageRider, IDisposable
             new ObjectIdentifier(sourceBucketName, sourceObjectKey),
             out var source))
         {
-            return ValueTask.FromResult<Optional<ObjectStorageObjectInfo>>(Optional.None);
+            return ValueTask.FromResult<ObjectStorageObjectInfo?>(null);
         }
 
         var bytes = source.Content.ToArray();
@@ -138,7 +137,7 @@ public sealed class MemoryObjectStorageRider : IObjectStorageRider, IDisposable
         };
         _state.Objects[new ObjectIdentifier(destinationBucketName, destinationObjectKey)] =
             new StoredObject(bytes, destinationInfo);
-        return ValueTask.FromResult(Optional.Of(destinationInfo));
+        return ValueTask.FromResult<ObjectStorageObjectInfo?>(destinationInfo);
     }
 
     /// <inheritdoc />

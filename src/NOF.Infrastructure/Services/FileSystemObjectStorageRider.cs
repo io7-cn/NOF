@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using NOF.Application;
-using NOF.Contract;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
@@ -75,7 +74,7 @@ public sealed class FileSystemObjectStorageRider : IObjectStorageRider
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageReadResult>> OpenReadAsync(string bucketName, string objectKey,
+    public async ValueTask<ObjectStorageReadResult?> OpenReadAsync(string bucketName, string objectKey,
         CancellationToken cancellationToken = default)
     {
         var path = GetPath(bucketName, objectKey);
@@ -88,11 +87,11 @@ public sealed class FileSystemObjectStorageRider : IObjectStorageRider
         }
         catch (FileNotFoundException)
         {
-            return Optional.None;
+            return null;
         }
         catch (DirectoryNotFoundException)
         {
-            return Optional.None;
+            return null;
         }
         try
         {
@@ -112,7 +111,7 @@ public sealed class FileSystemObjectStorageRider : IObjectStorageRider
                 throw new InvalidDataException("Object metadata does not match the stored content.");
             }
             // Hide the metadata header, including from callers that seek or inspect Length.
-            return Optional.Of(new ObjectStorageReadResult(new ContentStream(stream), info));
+            return new ObjectStorageReadResult(new ContentStream(stream), info);
         }
         catch
         {
@@ -122,22 +121,22 @@ public sealed class FileSystemObjectStorageRider : IObjectStorageRider
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageObjectInfo>> GetInfoAsync(string bucketName, string objectKey,
+    public async ValueTask<ObjectStorageObjectInfo?> GetInfoAsync(string bucketName, string objectKey,
         CancellationToken cancellationToken = default)
     {
         var result = await OpenReadAsync(bucketName, objectKey, cancellationToken);
-        if (!result.HasValue)
+        if (result is null)
         {
-            return Optional.None;
+            return null;
         }
 
-        await using var content = result.Value.Content;
-        return Optional.Of(result.Value.ObjectInfo);
+        await using var content = result.Content;
+        return result.ObjectInfo;
     }
 
     /// <inheritdoc />
     public async ValueTask<bool> ExistsAsync(string bucketName, string objectKey, CancellationToken cancellationToken = default)
-        => (await GetInfoAsync(bucketName, objectKey, cancellationToken)).HasValue;
+        => await GetInfoAsync(bucketName, objectKey, cancellationToken) is not null;
 
     /// <inheritdoc />
     public ValueTask<bool> DeleteAsync(string bucketName, string objectKey, CancellationToken cancellationToken = default)
@@ -162,19 +161,19 @@ public sealed class FileSystemObjectStorageRider : IObjectStorageRider
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageObjectInfo>> CopyAsync(string sourceBucketName, string sourceObjectKey,
+    public async ValueTask<ObjectStorageObjectInfo?> CopyAsync(string sourceBucketName, string sourceObjectKey,
         string destinationBucketName, string destinationObjectKey, CancellationToken cancellationToken = default)
     {
         _ = GetPath(destinationBucketName, destinationObjectKey);
         var source = await OpenReadAsync(sourceBucketName, sourceObjectKey, cancellationToken);
-        if (!source.HasValue)
+        if (source is null)
         {
-            return Optional.None;
+            return null;
         }
 
-        await using var content = source.Value.Content;
-        var info = source.Value.ObjectInfo;
-        return Optional.Of(await PutAsync(destinationBucketName, destinationObjectKey, content,
+        await using var content = source.Content;
+        var info = source.ObjectInfo;
+        return await PutAsync(destinationBucketName, destinationObjectKey, content,
             new ObjectStorageWriteOptions
             {
                 ContentType = info.ContentType,
@@ -182,7 +181,7 @@ public sealed class FileSystemObjectStorageRider : IObjectStorageRider
                 CacheControl = info.CacheControl,
                 ContentDisposition = info.ContentDisposition,
                 Metadata = info.Metadata
-            }, cancellationToken));
+            }, cancellationToken);
     }
 
     /// <inheritdoc />

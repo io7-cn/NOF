@@ -38,7 +38,7 @@ Use lowercase issue-linked topic branches and submit pull requests to `main`. Se
 
 ## Key Patterns
 
-- Results are native `Result(Empty, Failure)` / `Result<T>(T, Failure)` unions. Match T directly. Success/Success<T> wrappers are removed; successful messages belong to business DTOs; Failure is shared in NOF.Abstraction. Streaming uses `Result<IAsyncEnumerable<T>>` and paging uses `Result<Page<T>>`.
+- Application operations return declared business values or operation-specific unions generated for `FailureCase` declarations. Successful messages belong to business DTOs. Use `IAsyncEnumerable<T>` for streaming and application-owned request and response DTOs for paging.
 - Application contracts are declared as `IApplicationService` interfaces with one request parameter and a declared business response per method. DTOs, nullable values and business unions are supported; HTTP routes belong exclusively in native IHttpEndpointModule implementations; legacy HTTP RPC adapters and annotations are deleted.
 - Application implementations use `ApplicationService<TService>` and generated nested handler base classes.
 - `AddApplicationService<T>()` registers a service container; application parts automatically register operation implementations. During `BuildAsync()`, registered IHttpEndpointModule instances map explicit native routes. Contracts carry no HTTP declarations.

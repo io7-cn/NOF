@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Caching.Distributed;
-using NOF.Contract;
 using System.Text;
 
 namespace NOF.Infrastructure;
@@ -214,15 +213,14 @@ public sealed class MemoryCacheServiceRider : ICacheServiceRider, IDisposable
         return ValueTask.FromResult<byte[]?>(null);
     }
 
-    public ValueTask<Optional<TimeSpan>> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default)
+    public ValueTask<TimeSpan?> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default)
     {
         var now = DateTimeOffset.UtcNow;
         if (_state.Cache.TryGetValue(key, out var entry) && !entry.IsExpired(now))
         {
-            var ttl = entry.GetTimeToLive(now);
-            return ValueTask.FromResult(ttl is not null ? Optional.Of(ttl.Value) : Optional.None);
+            return ValueTask.FromResult(entry.GetTimeToLive(now));
         }
-        return ValueTask.FromResult<Optional<TimeSpan>>(Optional.None);
+        return ValueTask.FromResult<TimeSpan?>(null);
     }
 
     public ValueTask<bool> SetTimeToLiveAsync(string key, TimeSpan expiration, CancellationToken cancellationToken = default)

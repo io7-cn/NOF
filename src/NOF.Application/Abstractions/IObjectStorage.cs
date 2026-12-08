@@ -1,5 +1,3 @@
-using NOF.Contract;
-
 namespace NOF.Application;
 
 /// <summary>
@@ -60,9 +58,9 @@ public interface IObjectStorage
     /// <param name="bucketName">The bucket that owns the object.</param>
     /// <param name="objectKey">The logical object key.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The readable object, or an empty optional when it does not exist.</returns>
+    /// <returns>The readable object, or <see langword="null"/> when it does not exist.</returns>
     /// <remarks>The caller owns and must dispose the returned content stream.</remarks>
-    ValueTask<Optional<ObjectStorageReadResult>> OpenReadAsync(
+    ValueTask<ObjectStorageReadResult?> OpenReadAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default);
@@ -73,8 +71,8 @@ public interface IObjectStorage
     /// <param name="bucketName">The bucket that owns the object.</param>
     /// <param name="objectKey">The logical object key.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The object metadata, or an empty optional when it does not exist.</returns>
-    ValueTask<Optional<ObjectStorageObjectInfo>> GetInfoAsync(
+    /// <returns>The object metadata, or <see langword="null"/> when it does not exist.</returns>
+    ValueTask<ObjectStorageObjectInfo?> GetInfoAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default);
@@ -99,8 +97,8 @@ public interface IObjectStorage
     /// <summary>
     /// Copies an object within or between buckets, replacing the destination if it exists.
     /// </summary>
-    /// <returns>The destination metadata, or an empty optional when the source does not exist.</returns>
-    ValueTask<Optional<ObjectStorageObjectInfo>> CopyAsync(
+    /// <returns>The destination metadata, or <see langword="null"/> when the source does not exist.</returns>
+    ValueTask<ObjectStorageObjectInfo?> CopyAsync(
         string sourceBucketName,
         string sourceObjectKey,
         string destinationBucketName,

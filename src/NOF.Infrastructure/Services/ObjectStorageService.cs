@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Options;
 using NOF.Abstraction;
 using NOF.Application;
-using NOF.Contract;
 using System.Runtime.CompilerServices;
 
 namespace NOF.Infrastructure;
@@ -95,7 +94,7 @@ public sealed class ObjectStorageService : IObjectStorage
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageReadResult>> OpenReadAsync(
+    public async ValueTask<ObjectStorageReadResult?> OpenReadAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default)
@@ -107,18 +106,18 @@ public sealed class ObjectStorageService : IObjectStorage
             bucketName,
             ApplyKeyPrefix(objectKey, keyPrefix),
             cancellationToken);
-        if (!result.HasValue)
+        if (result is null)
         {
-            return Optional.None;
+            return null;
         }
 
-        return Optional.Of(new ObjectStorageReadResult(
-            result.Value.Content,
-            ToLogicalInfo(result.Value.ObjectInfo, keyPrefix)));
+        return new ObjectStorageReadResult(
+            result.Content,
+            ToLogicalInfo(result.ObjectInfo, keyPrefix));
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageObjectInfo>> GetInfoAsync(
+    public async ValueTask<ObjectStorageObjectInfo?> GetInfoAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default)
@@ -130,9 +129,7 @@ public sealed class ObjectStorageService : IObjectStorage
             bucketName,
             ApplyKeyPrefix(objectKey, keyPrefix),
             cancellationToken);
-        return result.HasValue
-            ? Optional.Of(ToLogicalInfo(result.Value, keyPrefix))
-            : Optional.None;
+        return result is null ? null : ToLogicalInfo(result, keyPrefix);
     }
 
     /// <inheritdoc />
@@ -162,7 +159,7 @@ public sealed class ObjectStorageService : IObjectStorage
     }
 
     /// <inheritdoc />
-    public async ValueTask<Optional<ObjectStorageObjectInfo>> CopyAsync(
+    public async ValueTask<ObjectStorageObjectInfo?> CopyAsync(
         string sourceBucketName,
         string sourceObjectKey,
         string destinationBucketName,
@@ -179,9 +176,7 @@ public sealed class ObjectStorageService : IObjectStorage
             destinationBucketName,
             ApplyKeyPrefix(destinationObjectKey, keyPrefix),
             cancellationToken);
-        return result.HasValue
-            ? Optional.Of(ToLogicalInfo(result.Value, keyPrefix))
-            : Optional.None;
+        return result is null ? null : ToLogicalInfo(result, keyPrefix);
     }
 
     /// <inheritdoc />

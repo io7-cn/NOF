@@ -27,8 +27,8 @@ public sealed class GetOrder : OrderService.Get
 
 Here Result is the inherited OrderService.Get.Result, not a shared generic
 result. It contains OrderDto and the operation's own NotFound case. Handlers directly
-return DTOs, Empty.Instance or generated failure cases. Page<T> and IAsyncEnumerable<T>
-are ordinary business values. Successful messages belong to business DTOs.
+return DTOs, Empty.Instance or generated failure cases. Application-owned page DTOs and
+IAsyncEnumerable<T> are ordinary business values. Successful messages belong to business DTOs.
 
 For operations without declared failures, return the DTO, nullable value, Empty or
 an application-owned union directly. Protocol service interfaces outside the

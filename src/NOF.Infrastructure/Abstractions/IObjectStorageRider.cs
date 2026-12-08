@@ -1,5 +1,4 @@
 using NOF.Application;
-using NOF.Contract;
 
 namespace NOF.Infrastructure;
 
@@ -30,12 +29,17 @@ public interface IObjectStorageRider
         ObjectStorageWriteOptions? options = null,
         CancellationToken cancellationToken = default);
 
-    ValueTask<Optional<ObjectStorageReadResult>> OpenReadAsync(
+    /// <summary>Opens a physical object key for streaming reads.</summary>
+    /// <returns>The readable object, or <see langword="null"/> when it does not exist.</returns>
+    /// <remarks>The caller owns and must dispose the returned content stream.</remarks>
+    ValueTask<ObjectStorageReadResult?> OpenReadAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default);
 
-    ValueTask<Optional<ObjectStorageObjectInfo>> GetInfoAsync(
+    /// <summary>Reads the metadata for a physical object key.</summary>
+    /// <returns>The object metadata, or <see langword="null"/> when the object does not exist.</returns>
+    ValueTask<ObjectStorageObjectInfo?> GetInfoAsync(
         string bucketName,
         string objectKey,
         CancellationToken cancellationToken = default);
@@ -50,7 +54,9 @@ public interface IObjectStorageRider
         string objectKey,
         CancellationToken cancellationToken = default);
 
-    ValueTask<Optional<ObjectStorageObjectInfo>> CopyAsync(
+    /// <summary>Copies a physical object key to a destination key, replacing any existing object there.</summary>
+    /// <returns>The destination metadata, or <see langword="null"/> when the source does not exist.</returns>
+    ValueTask<ObjectStorageObjectInfo?> CopyAsync(
         string sourceBucketName,
         string sourceObjectKey,
         string destinationBucketName,

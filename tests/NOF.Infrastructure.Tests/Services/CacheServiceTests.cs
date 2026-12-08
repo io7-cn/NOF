@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 using NOF.Abstraction;
+using NOF.Application;
 using NOF.Contract;
 using System.Text.Json;
 using Xunit;
@@ -51,6 +53,44 @@ public sealed class CacheServiceTests
         Assert.Equal("host-a-value", valueOnHostA.Value);
         Assert.False(valueOnHostB.HasValue);
     }
+
+    [Fact]
+    public async Task GetTimeToLiveAsync_ReturnsNullWithoutAnExpiration()
+    {
+        using var _ = Context.PushCurrent(Context.Empty.WithTenantId("tenanta"));
+        var cacheService = CreateCacheService();
+        var key = new StringCacheKey("key");
+
+        Assert.Null(await cacheService.GetTimeToLiveAsync(key));
+
+        await cacheService.SetAsync(key, "value");
+        Assert.Null(await cacheService.GetTimeToLiveAsync(key));
+
+        var expiration = TimeSpan.FromMinutes(1);
+        await cacheService.SetAsync(key, "value", new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = expiration
+        });
+
+        var ttl = await cacheService.GetTimeToLiveAsync(key);
+        Assert.NotNull(ttl);
+        Assert.InRange(ttl.Value, TimeSpan.Zero, expiration);
+    }
+
+    [Fact]
+    public async Task TryAcquireLockAsync_ReturnsLockOnSuccessAndNullWhenOutOfTime()
+    {
+        using var _ = Context.PushCurrent(Context.Empty.WithTenantId("tenanta"));
+        var cacheService = CreateCacheService();
+        var key = new StringCacheKey("key");
+        var expiration = TimeSpan.FromMinutes(1);
+
+        await using var acquired = await cacheService.TryAcquireLockAsync(key, expiration, TimeSpan.FromSeconds(5));
+        Assert.NotNull(acquired);
+        Assert.Null(await cacheService.TryAcquireLockAsync(key, expiration, TimeSpan.Zero));
+    }
+
+    public sealed record StringCacheKey(string Key) : CacheKey<string>(Key);
 
     private static CacheService CreateCacheService()
     {

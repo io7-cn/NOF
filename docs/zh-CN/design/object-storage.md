@@ -2,7 +2,7 @@
 
 [English](../../en/design/object-storage.md)
 
-Application 通过 IObjectStorage 操作流式内容，由宿主用 AddObjectStorage 选择 Rider；Optional<T> 表示对象缺失。租户隔离使用 ObjectStorageOptions.KeyPrefix，包括 `{tenantId}`；IgnoreKeyPrefix 是明确的管理视图，需要业务授权。
+Application 通过 IObjectStorage 操作流式内容，由宿主用 AddObjectStorage 选择 Rider；对象不存在时，`OpenReadAsync` 和 `GetInfoAsync` 返回 `null`。源对象不存在时，`CopyAsync` 返回 `null`。租户隔离使用 ObjectStorageOptions.KeyPrefix，包括 `{tenantId}`；IgnoreKeyPrefix 是明确的管理视图，需要业务授权。
 
 ## 本地与内存存储
 
