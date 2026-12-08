@@ -110,19 +110,19 @@ public sealed class AmazonS3ObjectStorageRiderTests
 
         var result = await rider.OpenReadAsync("documents", "payload.txt");
 
-        Assert.True(result.HasValue);
-        Assert.Equal(7, result.Value.ObjectInfo.ContentLength);
-        Assert.Equal("text/plain", result.Value.ObjectInfo.ContentType);
-        Assert.Equal("utf-8", result.Value.ObjectInfo.ContentEncoding);
-        Assert.Equal("no-cache", result.Value.ObjectInfo.CacheControl);
-        Assert.Equal("inline", result.Value.ObjectInfo.ContentDisposition);
-        Assert.Equal("42", result.Value.ObjectInfo.Metadata["document-id"]);
-        using (var reader = new StreamReader(result.Value.Content, Encoding.UTF8, leaveOpen: true))
+        Assert.NotNull(result);
+        Assert.Equal(7, result.ObjectInfo.ContentLength);
+        Assert.Equal("text/plain", result.ObjectInfo.ContentType);
+        Assert.Equal("utf-8", result.ObjectInfo.ContentEncoding);
+        Assert.Equal("no-cache", result.ObjectInfo.CacheControl);
+        Assert.Equal("inline", result.ObjectInfo.ContentDisposition);
+        Assert.Equal("42", result.ObjectInfo.Metadata["document-id"]);
+        using (var reader = new StreamReader(result.Content, Encoding.UTF8, leaveOpen: true))
         {
             Assert.Equal("payload", await reader.ReadToEndAsync());
         }
 
-        await result.Value.Content.DisposeAsync();
+        await result.Content.DisposeAsync();
         Assert.True(responseStream.IsDisposed);
     }
 
@@ -154,8 +154,8 @@ public sealed class AmazonS3ObjectStorageRiderTests
         var exists = await rider.ExistsAsync("documents", "missing.txt");
         var deleted = await rider.DeleteAsync("documents", "missing.txt");
 
-        Assert.False(read.HasValue);
-        Assert.False(info.HasValue);
+        Assert.Null(read);
+        Assert.Null(info);
         Assert.False(exists);
         Assert.False(deleted);
         client.Verify(
@@ -240,19 +240,19 @@ public sealed class AmazonS3ObjectStorageRiderTests
             "archive",
             "2026/invoice.pdf");
 
-        Assert.True(result.HasValue);
+        Assert.NotNull(result);
         Assert.NotNull(capturedRequest);
         Assert.Equal("source", capturedRequest.SourceBucket);
         Assert.Equal("invoice.pdf", capturedRequest.SourceKey);
         Assert.Equal("archive", capturedRequest.DestinationBucket);
         Assert.Equal("2026/invoice.pdf", capturedRequest.DestinationKey);
-        Assert.Equal(128, result.Value.ContentLength);
-        Assert.Equal("application/pdf", result.Value.ContentType);
-        Assert.Equal("42", result.Value.Metadata["document-id"]);
-        Assert.Equal("destination-etag", result.Value.EntityTag);
+        Assert.Equal(128, result.ContentLength);
+        Assert.Equal("application/pdf", result.ContentType);
+        Assert.Equal("42", result.Metadata["document-id"]);
+        Assert.Equal("destination-etag", result.EntityTag);
         Assert.Equal(
             new DateTimeOffset(2026, 9, 4, 1, 2, 3, TimeSpan.Zero),
-            result.Value.LastModified);
+            result.LastModified);
     }
 
     [Fact]

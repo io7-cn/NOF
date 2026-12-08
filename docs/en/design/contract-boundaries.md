@@ -6,7 +6,7 @@ NOF.Contract contains declarations and data models only. Its runtime assembly re
 
 | Owner | Types and responsibilities |
 |---|---|
-| Contract | IApplicationService, FailureCase/policy metadata attributes, requests, successful DTOs, custom error data, Empty/Optional/Page |
+| Contract | IApplicationService, FailureCase/policy metadata attributes, requests, successful DTOs, custom error data, Empty/Optional |
 | Application | OperationHandler, InvocationContext/InvocationOrigin, full OperationDescriptor, business result metadata, invocation interfaces and Contract authorization resolution |
 | Abstraction | Context and its immutable semantic items/async-flow binding, shared Failure, permission models/policies/checks and other foundation services |
 | Host/infrastructure | IInvocationFilter/InvocationDelegate/IInvocationPipeline, effective plans/catalogs, transport adaptation, identity establishment, selected invocation engine, HTTP presentation, queue routing and durable receipt/retry behavior |

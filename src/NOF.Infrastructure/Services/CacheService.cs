@@ -240,7 +240,7 @@ public sealed class CacheService : ICacheService
         return value is not null ? Optional.Of(value) : Optional.None;
     }
 
-    public ValueTask<Optional<TimeSpan>> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default) =>
+    public ValueTask<TimeSpan?> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default) =>
         _rider.GetTimeToLiveAsync(ApplyKeyPrefix(key), cancellationToken);
 
     public ValueTask<bool> SetTimeToLiveAsync(string key, TimeSpan expiration, CancellationToken cancellationToken = default) =>
@@ -267,7 +267,7 @@ public sealed class CacheService : ICacheService
         throw new OperationCanceledException();
     }
 
-    public async ValueTask<Optional<IDistributedLock>> TryAcquireLockAsync(string key, TimeSpan expiration, TimeSpan timeout, CancellationToken cancellationToken = default)
+    public async ValueTask<IDistributedLock?> TryAcquireLockAsync(string key, TimeSpan expiration, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
         var lockKey = ApplyKeyPrefix($"__nof_distributed_lock__:{key}");
         var lockId = Guid.NewGuid().ToString();
@@ -279,14 +279,14 @@ public sealed class CacheService : ICacheService
         {
             if (await _rider.TryAcquireLockAsync(lockKey, lockId, expiration, cancellationToken))
             {
-                return Optional.Of<IDistributedLock>(new CacheDistributedLock(_rider, lockKey, lockId, expiration, _options.MinimumLockRenewalDuration, _options.LockRenewalIntervalFactor));
+                return new CacheDistributedLock(_rider, lockKey, lockId, expiration, _options.MinimumLockRenewalDuration, _options.LockRenewalIntervalFactor);
             }
 
             await Task.Delay(retryDelay, cancellationToken);
             retryDelay = _lockRetryStrategy.GetNextDelay(retryDelay, attemptNumber++, true);
         }
 
-        return Optional.None;
+        return null;
     }
 
     private sealed class CacheDistributedLock : IDistributedLock

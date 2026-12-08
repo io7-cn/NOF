@@ -17,10 +17,18 @@ The repository currently pins a compatible EF Core/PostgreSQL provider combinati
 | Declared business failures | Contract methods declare success and `FailureCase`; Application generates the closed `Service.Operation.Result` and failure branches. |
 | Authorization | `InboundAuthorizationResult` represents allowed/denied outcomes; policies run before handler construction. |
 | Missing data | `Optional<T>` retains explicit presence, including present null, and is not replaced by a failure union. |
-| Streaming and paging | `IAsyncEnumerable<T>` and `Page<T>` are business values; HTTP uses native SSE or resource mapping. |
+| Streaming and paging | `IAsyncEnumerable<T>` and application-owned page DTOs are business values. HTTP uses native SSE or resource mapping. |
 | Protocol identity | External providers and native ASP.NET Core authentication own OIDC/JWT behavior; NOF contains no OAuth protocol result hierarchy. |
 
 Generic Contract `Result`/`Result<T>`, Success wrappers and client generation are removed. Native C# union switch expressions provide exhaustive matching; NOF adds no checked-result analyzer. Default/uninitialized unions are rejected at the invocation boundary. Complete invocation may additionally return effective filter failures, so use `InvocationResult.Value` when inspecting a boxed business result.
+
+## Pagination, object storage and cache
+
+Replace the removed `PaginatedRequest` base record with fields on the application's request DTO. For existing page-number APIs, keep the public field names and validation rules. Replace `Page<T>` with an application-owned DTO. Preserve the serialized `items` and `totalCount` fields and their null handling when an existing API needs the same JSON shape.
+
+`IObjectStorage` and `IObjectStorageRider` now return nullable results from `OpenReadAsync`, `GetInfoAsync` and `CopyAsync`. Test the result for `null` and use the object directly. Continue to dispose the stream returned by a successful read.
+
+`ICacheService.GetTimeToLiveAsync` and the matching rider and typed-key extension return `TimeSpan?`. A missing entry or an entry without an expiration returns `null`. `TryAcquireLockAsync` and its typed-key extension return `IDistributedLock?`; dispose the lock when acquired. Generic cache lookups and the atomic methods returning a previous value use `Optional<T>`.
 
 ## Coordinated upgrade
 

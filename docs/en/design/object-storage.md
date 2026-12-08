@@ -2,7 +2,7 @@
 
 [简体中文](../../zh-CN/design/object-storage.md)
 
-Application uses IObjectStorage and streaming content; the host selects a rider with AddObjectStorage. Optional<T> models missing objects. Tenant isolation uses ObjectStorageOptions.KeyPrefix, including `{tenantId}`; IgnoreKeyPrefix is an explicit administrative view and needs application authorization.
+Application uses IObjectStorage and streaming content; the host selects a rider with AddObjectStorage. `OpenReadAsync` and `GetInfoAsync` return `null` when the object is missing. `CopyAsync` returns `null` when its source is missing. Tenant isolation uses ObjectStorageOptions.KeyPrefix, including `{tenantId}`; IgnoreKeyPrefix is an explicit administrative view and needs application authorization.
 
 ## Local and memory storage
 

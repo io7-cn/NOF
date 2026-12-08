@@ -133,8 +133,8 @@ public interface ICacheService : IDistributedCache
     /// </summary>
     /// <param name="key">The cache key.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>An optional containing the remaining TTL if the key exists.</returns>
-    ValueTask<Optional<TimeSpan>> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default);
+    /// <returns>The remaining TTL, or <see langword="null"/> if the entry is absent or has no expiration.</returns>
+    ValueTask<TimeSpan?> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Sets the time to live for a cached value.
@@ -161,6 +161,6 @@ public interface ICacheService : IDistributedCache
     /// <param name="expiration">The lock expiration time.</param>
     /// <param name="timeout">The maximum time to wait for the lock.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>An optional containing the lock if acquired within the timeout.</returns>
-    ValueTask<Optional<IDistributedLock>> TryAcquireLockAsync(string key, TimeSpan expiration, TimeSpan timeout, CancellationToken cancellationToken = default);
+    /// <returns>The acquired lock, or <see langword="null"/> if the lock was not acquired within the timeout.</returns>
+    ValueTask<IDistributedLock?> TryAcquireLockAsync(string key, TimeSpan expiration, TimeSpan timeout, CancellationToken cancellationToken = default);
 }

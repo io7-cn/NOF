@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Caching.Distributed;
-using NOF.Contract;
 
 namespace NOF.Infrastructure;
 
@@ -23,7 +22,8 @@ public interface ICacheServiceRider : IDistributedCache
 
     ValueTask<byte[]?> GetAndRemoveAsync(string key, CancellationToken cancellationToken = default);
 
-    ValueTask<Optional<TimeSpan>> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default);
+    /// <summary>Gets the time remaining before expiration, or <see langword="null"/> if there is no expiration or the entry is absent.</summary>
+    ValueTask<TimeSpan?> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default);
 
     ValueTask<bool> SetTimeToLiveAsync(string key, TimeSpan expiration, CancellationToken cancellationToken = default);
 

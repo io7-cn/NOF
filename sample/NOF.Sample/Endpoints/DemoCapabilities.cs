@@ -147,11 +147,11 @@ public static class DemoCapabilities
                 return Results.Problem("Unsupported action.", statusCode: 400);
             }
             var stored = await storage.OpenReadAsync(Bucket, Key, ct);
-            if (!stored.HasValue)
+            if (stored is null)
             {
                 return Results.Ok(new DemoStorageResponse(false, null));
             }
-            await using var content = stored.Value.Content;
+            await using var content = stored.Content;
             using var reader = new StreamReader(content);
             return Results.Ok(new DemoStorageResponse(true, await reader.ReadToEndAsync(ct)));
         }).WithName("UseDemoStorage").WithSummary("Read, write or delete the demonstration object")

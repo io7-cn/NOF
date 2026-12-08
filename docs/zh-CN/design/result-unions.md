@@ -26,7 +26,7 @@ public sealed class GetOrder : OrderService.Get
 
 这里 Result 是继承的 OrderService.Get.Result，包含 OrderDto 和此操作专属的
 NotFound 分支，不是通用结果。Handler 直接返回 DTO、Empty.Instance 或生成的失败分支。
-Page<T> 和 IAsyncEnumerable<T> 都是普通业务值，成功消息属于业务 DTO。
+应用自有的分页 DTO 和 IAsyncEnumerable<T> 都是普通业务值，成功消息属于业务 DTO。
 
 无声明失败的操作直接返回 DTO、可空值、Empty 或应用自己的 Union。非 IApplicationService
 形态的接口可在所属应用或集成包中声明自身的业务 Union，不会把通用 Result 换个名字放到框架其他层。示例 UI 的 UiResponse 属于应用自有展示接口；NOF 宿主通过原生认证接入外部身份提供者。

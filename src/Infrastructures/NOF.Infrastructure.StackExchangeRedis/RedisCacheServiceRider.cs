@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Caching.Distributed;
-using NOF.Contract;
 using StackExchange.Redis;
 using System.Text;
 
@@ -181,11 +180,8 @@ public sealed class RedisCacheServiceRider : ICacheServiceRider
         return data.HasValue ? (byte[]?)data : null;
     }
 
-    public async ValueTask<Optional<TimeSpan>> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default)
-    {
-        var ttl = await _database.KeyTimeToLiveAsync(key);
-        return ttl.HasValue ? Optional.Of(ttl.Value) : Optional.None;
-    }
+    public async ValueTask<TimeSpan?> GetTimeToLiveAsync(string key, CancellationToken cancellationToken = default)
+        => await _database.KeyTimeToLiveAsync(key);
 
     public async ValueTask<bool> SetTimeToLiveAsync(string key, TimeSpan expiration, CancellationToken cancellationToken = default)
         => await _database.KeyExpireAsync(key, expiration);

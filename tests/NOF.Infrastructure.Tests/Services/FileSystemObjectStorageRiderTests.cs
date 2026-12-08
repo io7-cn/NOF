@@ -28,7 +28,8 @@ public sealed class FileSystemObjectStorageRiderTests : IDisposable
         });
         Assert.True(input.CanRead);
         var reopened = CreateRider();
-        var result = (await reopened.OpenReadAsync("bucket", "nested/file")).Value;
+        var result = await reopened.OpenReadAsync("bucket", "nested/file");
+        Assert.NotNull(result);
         await using var content = result.Content;
         Assert.Equal(5, content.Length);
         Assert.Equal(0, content.Position);
@@ -53,15 +54,16 @@ public sealed class FileSystemObjectStorageRiderTests : IDisposable
         await Put(rider, "source", "reports/b", "old");
         await Put(rider, "source", "reports/a", "a");
         await Put(rider, "source", "other", "other");
-        var snapshot = (await rider.OpenReadAsync("source", "reports/b")).Value;
+        var snapshot = await rider.OpenReadAsync("source", "reports/b");
+        Assert.NotNull(snapshot);
         await using var snapshotContent = snapshot.Content;
         await Put(rider, "source", "reports/b", "new content");
         var copied = await rider.CopyAsync("source", "reports/b", "archive", "copy");
-        Assert.True(copied.HasValue);
-        Assert.Equal("archive", copied.Value.BucketName);
-        Assert.Equal("copy", copied.Value.ObjectKey);
+        Assert.NotNull(copied);
+        Assert.Equal("archive", copied.BucketName);
+        Assert.Equal("copy", copied.ObjectKey);
         Assert.Equal("new content", await Read(rider, "archive", "copy"));
-        Assert.True((await rider.CopyAsync("archive", "copy", "archive", "copy")).HasValue);
+        Assert.NotNull(await rider.CopyAsync("archive", "copy", "archive", "copy"));
         var keys = new List<string>();
         await foreach (var info in rider.ListAsync("source", "reports/"))
         {
@@ -72,8 +74,8 @@ public sealed class FileSystemObjectStorageRiderTests : IDisposable
         Assert.True(await rider.DeleteAsync("source", "reports/b"));
         Assert.False(await rider.DeleteAsync("source", "reports/b"));
         Assert.False(await rider.ExistsAsync("source", "reports/b"));
-        Assert.False((await rider.GetInfoAsync("source", "reports/b")).HasValue);
-        Assert.False((await rider.CopyAsync("source", "missing", "archive", "missing")).HasValue);
+        Assert.Null(await rider.GetInfoAsync("source", "reports/b"));
+        Assert.Null(await rider.CopyAsync("source", "missing", "archive", "missing"));
         using var reader = new StreamReader(snapshotContent);
         Assert.Equal("old", await reader.ReadToEndAsync());
     }
@@ -141,7 +143,8 @@ public sealed class FileSystemObjectStorageRiderTests : IDisposable
 
     private static async Task<string> Read(IObjectStorageRider rider, string bucket, string key)
     {
-        var result = (await rider.OpenReadAsync(bucket, key)).Value;
+        var result = await rider.OpenReadAsync(bucket, key);
+        Assert.NotNull(result);
         await using var content = result.Content;
         using var reader = new StreamReader(content);
         return await reader.ReadToEndAsync();

@@ -43,11 +43,11 @@ public sealed class ObjectStorageServiceTests
 
         var read = await rider.OpenReadAsync("documents", "reports/hello.txt");
 
-        Assert.True(read.HasValue);
-        await using var objectContent = read.Value.Content;
+        Assert.NotNull(read);
+        await using var objectContent = read.Content;
         using var textReader = new StreamReader(objectContent, Encoding.UTF8);
         Assert.Equal("hello object storage", await textReader.ReadToEndAsync());
-        Assert.Equal(stored, read.Value.ObjectInfo);
+        Assert.Equal(stored, read.ObjectInfo);
     }
 
     [Fact]
@@ -70,18 +70,18 @@ public sealed class ObjectStorageServiceTests
             "missing.txt");
         var reports = await ReadAllAsync(rider.ListAsync("source", "reports/"));
 
-        Assert.True(copied.HasValue);
-        Assert.Equal("archive", copied.Value.BucketName);
-        Assert.Equal("2026/one.txt", copied.Value.ObjectKey);
-        Assert.False(missingCopy.HasValue);
+        Assert.NotNull(copied);
+        Assert.Equal("archive", copied.BucketName);
+        Assert.Equal("2026/one.txt", copied.ObjectKey);
+        Assert.Null(missingCopy);
         Assert.Equal(["reports/one.txt", "reports/two.txt"], reports.Select(static item => item.ObjectKey));
         Assert.True(await rider.DeleteAsync("source", "reports/one.txt"));
         Assert.False(await rider.DeleteAsync("source", "reports/one.txt"));
-        Assert.False((await rider.GetInfoAsync("source", "reports/one.txt")).HasValue);
+        Assert.Null(await rider.GetInfoAsync("source", "reports/one.txt"));
 
         var copiedRead = await rider.OpenReadAsync("archive", "2026/one.txt");
-        Assert.True(copiedRead.HasValue);
-        await using var copiedContent = copiedRead.Value.Content;
+        Assert.NotNull(copiedRead);
+        await using var copiedContent = copiedRead.Content;
         using var copiedReader = new StreamReader(copiedContent, Encoding.UTF8);
         Assert.Equal("one", await copiedReader.ReadToEndAsync());
     }
@@ -106,8 +106,8 @@ public sealed class ObjectStorageServiceTests
                 "tenants/tenanta/invoices/42.txt"));
 
             var logicalInfo = await service.GetInfoAsync("documents", "invoices/42.txt");
-            Assert.True(logicalInfo.HasValue);
-            Assert.Equal("invoices/42.txt", logicalInfo.Value.ObjectKey);
+            Assert.NotNull(logicalInfo);
+            Assert.Equal("invoices/42.txt", logicalInfo.ObjectKey);
 
             var listed = await ReadAllAsync(service.ListAsync("documents", "invoices/"));
             var item = Assert.Single(listed);
@@ -116,8 +116,8 @@ public sealed class ObjectStorageServiceTests
             var physicalInfo = await service.IgnoreKeyPrefix().GetInfoAsync(
                 "documents",
                 "tenants/tenanta/invoices/42.txt");
-            Assert.True(physicalInfo.HasValue);
-            Assert.Equal("tenants/tenanta/invoices/42.txt", physicalInfo.Value.ObjectKey);
+            Assert.NotNull(physicalInfo);
+            Assert.Equal("tenants/tenanta/invoices/42.txt", physicalInfo.ObjectKey);
         }
 
         using (Context.PushCurrent(Context.Empty.WithTenantId("tenantb")))

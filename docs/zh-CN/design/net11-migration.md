@@ -17,10 +17,18 @@ NOF 12 面向 .NET 11 和 C# 15。NOF 包版本独立于 .NET 版本，已发布
 | 声明式业务失败 | Contract 方法声明成功类型与 `FailureCase`；Application 生成封闭的 `Service.Operation.Result` 和失败分支。 |
 | 授权 | `InboundAuthorizationResult` 表示允许/拒绝；策略先于 Handler 构造执行。 |
 | 数据缺失 | `Optional<T>` 保留明确的存在状态，包括“存在且为 null”，不改成失败联合类型。 |
-| 流与分页 | `IAsyncEnumerable<T>` 和 `Page<T>` 是业务值，HTTP 使用原生 SSE 或资源映射。 |
+| 流与分页 | `IAsyncEnumerable<T>` 和应用自有的分页 DTO 是业务值。HTTP 使用原生 SSE 或资源映射。 |
 | 身份协议 | 外部提供者与原生 ASP.NET Core 认证负责 OIDC/JWT，NOF 不包含 OAuth 协议结果层级。 |
 
 通用 Contract `Result`/`Result<T>`、Success 包装与客户端生成已删除。原生 C# 联合类型 switch 表达式负责穷尽检查，NOF 不增加 checked-result 分析器。调用边界拒绝未初始化联合类型；完整调用还可能返回生效 Filter 的失败，检查装箱业务结果时使用 `InvocationResult.Value`。
+
+## 分页、对象存储和缓存
+
+将原先继承 `PaginatedRequest` 得到的字段直接声明在应用的请求 DTO 上。已有页码分页接口可沿用公开字段名和校验规则。将 `Page<T>` 替换为应用自有的 DTO。需要兼容现有 JSON 的接口可保留 `items`、`totalCount` 及其空值处理规则。
+
+`IObjectStorage` 和 `IObjectStorageRider` 的 `OpenReadAsync`、`GetInfoAsync` 和 `CopyAsync` 改为返回可空结果。用 `null` 检查对象是否缺失，有结果时直接访问对象成员。读取成功后仍需释放返回的流。
+
+`ICacheService.GetTimeToLiveAsync` 及对应的 Rider 和强类型键扩展返回 `TimeSpan?`。条目不存在或未设置过期时间时返回 `null`。`TryAcquireLockAsync` 及其强类型键扩展返回 `IDistributedLock?`，成功取得锁后仍需释放。泛型缓存读取及返回旧值的原子方法继续使用 `Optional<T>`。
 
 ## 配套升级
 
