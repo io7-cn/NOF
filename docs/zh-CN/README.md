@@ -19,7 +19,7 @@ NOF 由仓库维护者负责，当前维护者及验收责任人为 XmmShp。维
 
 必过检查包含规范与贡献检查、Windows/Linux 构建及测试。Linux 另外执行格式检查
 和 Native AOT（编译为原生可执行文件）验证。维护者结合验证结果和
-[REV-02](https://github.com/io7-cn/standards/blob/415e8f1c2acde55062a42bcd6757d87f71b7a57c/docs/zh-CN/01-governance/review-standards.md)
+[REV-02](https://github.com/io7-cn/standards/blob/f8e1e898c4667e3bb4a56d5c4e8ef7f12a5c38bb/docs/zh-CN/01-governance/review-standards.md)
 建议的独立本地审查，授权精确候选版本。高风险变更应征求领域所有者的意见，
 并深入审查失败与恢复路径。GitHub 对 `main` 的保护包括管理员，要求 Windows/Linux 检查、
 `Standards and contribution policy`、解决评审讨论并保持分支最新。按照 REV-04，平台要求的
