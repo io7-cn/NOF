@@ -14,6 +14,11 @@ for formatting, restore, build and test commands. Clone with `--recurse-submodul
 or run `git submodule update --init --recursive`, then run
 `python .standards/.ci/check-adoption.py` after the adoption commit is recorded.
 
+CI and CD install the SDK pinned in `global.json`. On deployment hosts that run
+framework-dependent apps, install .NET Runtime 11.0.1 or a later 11.0 patch. Use
+the corresponding ASP.NET Core Runtime for web apps. Republish self-contained
+apps with the patched SDK and rebuild runtime images on a patched base image.
+
 Work starts in an issue and a lowercase topic branch such as
 `feature/2-result-unions`. Refresh `main`, preserve existing topic work and submit
 a pull request to `main`. Ordinary changes use a Conventional Commit squash
