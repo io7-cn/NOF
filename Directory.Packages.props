@@ -6,6 +6,8 @@
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="[11.0.0,11.1.0)" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="[11.0.0,11.1.0)" />
+    <!-- Pin IdentityModel's transitive cryptography package to the CVE-2026-128145 fix. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <!-- SourceGenerator -->
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.9.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />

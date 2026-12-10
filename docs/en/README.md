@@ -24,7 +24,7 @@ Required checks are the standards/contribution check and the Windows/Linux build
 and test jobs. Linux also verifies formatting and Native AOT (compilation to a
 native executable). The maintainer authorizes the exact candidate after considering
 verification and the independent local review recommended by
-[REV-02](https://github.com/io7-cn/standards/blob/415e8f1c2acde55062a42bcd6757d87f71b7a57c/docs/en/01-governance/review-standards.md#standards).
+[REV-02](https://github.com/io7-cn/standards/blob/f8e1e898c4667e3bb4a56d5c4e8ef7f12a5c38bb/docs/en/01-governance/review-standards.md#standards).
 Seek domain-owner input for high-risk changes and review failure and recovery paths.
 GitHub protects `main`, including administrators, and requires both OS checks,
 `Standards and contribution policy`, resolved conversations and an up-to-date branch.
