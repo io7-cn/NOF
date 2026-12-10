@@ -21,7 +21,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOTNET_VERSION: '11.0.100'
   CONFIGURATION: Release
   SOLUTION_FILE: NOF.slnx
 
@@ -42,7 +41,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
       with:
-        dotnet-version: ${{ env.DOTNET_VERSION }}
+        global-json-file: global.json
 
     - name: Restore pinned workload set
       if: runner.os == 'Linux'
@@ -170,7 +169,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
       with:
-        dotnet-version: ${{ env.DOTNET_VERSION }}
+        global-json-file: global.json
 
     - name: Restore pinned workload set
       if: runner.os == 'Linux'
@@ -318,7 +317,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
       with:
-        dotnet-version: ${{ env.DOTNET_VERSION }}
+        global-json-file: global.json
 
     - name: Restore pinned workload set
       if: runner.os == 'Linux'

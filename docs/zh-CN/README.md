@@ -12,6 +12,11 @@ NOF 由仓库维护者负责，当前维护者及验收责任人为 XmmShp。维
 或运行 `git submodule update --init --recursive`；记录接入提交后运行
 `python .standards/.ci/check-adoption.py`。
 
+CI 和 CD 安装 `global.json` 固定的 SDK。运行依赖共享框架的应用时，请在部署
+宿主安装 .NET Runtime 11.0.1 或更新的 11.0 补丁版本。Web 应用使用对应版本的
+ASP.NET Core Runtime。独立部署的应用使用更新后的 SDK 重新发布，运行时容器
+镜像使用已修补的基础镜像重新构建。
+
 工作开始前创建关联工作项，使用 `feature/2-result-unions` 这样的全小写主题分支。
 刷新 `main`，保留已有主题工作，通过拉取请求合入 `main`。
 普通变更压缩为符合 Conventional Commits（约定式提交格式）的提交。破坏性更新
